@@ -3,93 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paper &amp; Desk — Mini E-Commerce Shop</title>
-  <meta name="description" content="Paper &amp; Desk: a calm, responsive mini stationery and desk goods shop built with HTML, CSS, and vanilla JavaScript.">
+  <title>Paper &amp; Desk — Curated Stationery &amp; Desk Goods</title>
+  <meta name="description" content="Paper &amp; Desk: a calm, modern mini stationery and desk goods shop built with HTML, CSS, and vanilla JavaScript.">
   <!-- Inline SVG favicon (prevents /favicon.ico 404 console errors) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232d5a47'/%3E%3Crect x='17' y='14' width='30' height='36' rx='4' fill='%23f5f2eb'/%3E%3Crect x='23' y='23' width='18' height='4' rx='2' fill='%232d5a47'/%3E%3Crect x='23' y='31' width='13' height='4' rx='2' fill='%232d5a47'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23214435'/%3E%3Crect x='17' y='14' width='30' height='36' rx='4' fill='%23f6f3ed'/%3E%3Crect x='23' y='23' width='18' height='4' rx='2' fill='%23214435'/%3E%3Crect x='23' y='31' width='13' height='4' rx='2' fill='%23214435'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <!-- defer ensures HTML parses before app.js runs -->
   <script src="app.js" defer></script>
 </head>
-<body>
+<body id="top">
   <!-- Keyboard skip link -->
   <a class="skip-link" href="#products">Skip to products</a>
+
+  <!-- Top Storefront Announcement Bar -->
+  <div class="announcement-bar">
+    <p>Free delivery on orders of &#8377;500 or more &middot; &#8377;40 flat delivery below &#8377;500</p>
+  </div>
 
   <!-- Sticky Site Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" id="top">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Paper &amp; Desk</span>
       </a>
 
-      <nav aria-label="Shop navigation">
+      <nav class="site-nav" aria-label="Shop navigation">
+        <a class="nav-link" href="#products">Shop</a>
         <a class="cart-link" href="#cart-section">
-          Cart <span id="header-cart-count" class="cart-badge">0</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>Cart</span>
+          <span id="header-cart-count" class="cart-badge">0</span>
+          <span id="header-cart-total" class="header-cart-total" hidden></span>
         </a>
       </nav>
     </div>
   </header>
 
   <!-- Main Shop Content -->
-  <main class="container">
-    <!-- Hero / Store Intro -->
-    <section class="shop-intro" aria-labelledby="shop-title">
-      <h1 id="shop-title">Thoughtful desk essentials</h1>
-      <p class="subtitle">
-        Small-batch stationery and calm workspace goods. Free delivery on orders of &#8377;500 or more (&#8377;40 below &#8377;500).
-      </p>
-    </section>
-
-    <!-- Polite live region announces cart updates and storage notices -->
-    <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-    <p id="storage-notice" class="notice" role="status" aria-live="polite" hidden></p>
-
-    <!-- Product Catalog (cards rendered from the products array in app.js) -->
-    <section id="products" class="section" aria-labelledby="products-heading">
-      <div class="section-head">
-        <h2 id="products-heading">Products</h2>
-        <p id="product-count" class="muted-text"></p>
-      </div>
-
-      <div id="product-grid" class="product-grid"></div>
-    </section>
-
-    <!-- Shopping Cart Section -->
-    <section id="cart-section" class="section cart-section" aria-labelledby="cart-heading">
-      <div class="section-head">
-        <h2 id="cart-heading">Your Cart</h2>
-        <p id="cart-count-label" class="muted-text">0 items</p>
-      </div>
-
-      <div class="cart-card">
-        <!-- Friendly empty-cart message -->
-        <div id="empty-cart" class="empty-cart">
-          <p class="empty-title">Your cart is empty.</p>
-          <p class="muted-text">Add any stationery or desk item above to start your order.</p>
+  <main>
+    <!-- Editorial Split Hero Banner -->
+    <section class="hero" aria-labelledby="shop-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Calm Workspace Collection</p>
+          <h1 id="shop-title">Thoughtful tools for focused work.</h1>
+          <p class="subtitle">
+            Everyday stationery and tactile desk goods crafted for clean desks and quiet focus. Mix and match any pieces to unlock free delivery at &#8377;500.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#products">Explore collection</a>
+            <a class="btn btn-outline btn-lg" href="#cart-section">View cart</a>
+          </div>
+          <dl class="hero-highlights">
+            <div>
+              <dt>Catalog</dt>
+              <dd>8 curated pieces</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>Free at &#8377;500+</dd>
+            </div>
+            <div>
+              <dt>Checkout</dt>
+              <dd>Instant demo summary</dd>
+            </div>
+          </dl>
         </div>
 
-        <!-- Cart Table (shown when at least one item is in the cart) -->
-        <div id="cart-content" hidden>
-          <div class="table-wrap">
-            <table class="cart-table">
-              <caption class="sr-only">Items currently in your shopping cart</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col" class="num-col">Price</th>
-                  <th scope="col" class="qty-col">Quantity</th>
-                  <th scope="col" class="num-col">Line total</th>
-                  <th scope="col" class="action-col"><span class="sr-only">Remove</span></th>
-                </tr>
-              </thead>
-              <tbody id="cart-body"></tbody>
-            </table>
+        <div class="hero-showcase" aria-hidden="true">
+          <div class="showcase-card showcase-main">
+            <img src="images/notebook.jpg" alt="" width="600" height="450">
+          </div>
+          <div class="showcase-stack">
+            <div class="showcase-card">
+              <img src="images/brass-pen.jpg" alt="" width="600" height="450">
+            </div>
+            <div class="showcase-card">
+              <img src="images/pen-cup.jpg" alt="" width="600" height="450">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container main-content">
+      <!-- Polite live region announces cart updates and storage notices -->
+      <p id="status-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="storage-notice" class="notice" role="status" aria-live="polite" hidden></p>
+
+      <!-- Product Catalog -->
+      <section id="products" class="section" aria-labelledby="products-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="products-heading">The Collection</h2>
+            <p id="product-count" class="muted-text"></p>
           </div>
 
-          <!-- Order Totals Summary -->
-          <div class="cart-summary">
-            <p id="delivery-hint" class="delivery-hint"></p>
+          <div class="catalog-controls">
+            <div id="category-filters" class="filter-pills" role="group" aria-label="Filter products by category"></div>
+
+            <div class="sort-wrap">
+              <label for="sort-select" class="sr-only">Sort products</label>
+              <select id="sort-select" class="sort-select">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="product-grid" class="product-grid"></div>
+      </section>
+
+      <!-- Shopping Cart Section (2-column layout on desktop: table + sticky summary) -->
+      <section id="cart-section" class="section cart-section" aria-labelledby="cart-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="cart-heading">Your Cart</h2>
+            <p id="cart-count-label" class="muted-text">0 items</p>
+          </div>
+          <button type="button" id="clear-cart-btn" class="btn btn-text-danger" hidden>
+            Clear cart
+          </button>
+        </div>
+
+        <!-- Friendly Empty Cart State -->
+        <div id="empty-cart" class="empty-cart">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </div>
+          <p class="empty-title">Your cart is empty.</p>
+          <p class="muted-text empty-sub">Pick a notebook, pen, or desk piece from the collection above to get started.</p>
+          <a class="btn btn-primary" href="#products">Browse products</a>
+        </div>
+
+        <!-- Populated Cart Layout -->
+        <div id="cart-content" class="cart-layout" hidden>
+          <!-- Left Column: Cart Table -->
+          <div class="cart-table-card">
+            <div class="table-wrap">
+              <table class="cart-table">
+                <caption class="sr-only">Items currently in your shopping cart</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col" class="num-col">Unit price</th>
+                    <th scope="col" class="qty-col">Quantity</th>
+                    <th scope="col" class="num-col">Line total</th>
+                    <th scope="col" class="action-col"><span class="sr-only">Remove</span></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Order Summary Panel -->
+          <aside class="summary-card" aria-labelledby="summary-heading">
+            <h3 id="summary-heading" class="summary-title">Order Summary</h3>
+
+            <!-- Visual Free-Delivery Progress Bar -->
+            <div class="delivery-progress-box">
+              <p id="delivery-hint" class="delivery-hint"></p>
+              <div class="progress-track" aria-hidden="true">
+                <div id="delivery-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
 
             <dl class="totals-list">
               <div class="total-row">
@@ -106,28 +196,37 @@
               </div>
             </dl>
 
-            <button type="button" id="checkout-btn" class="btn btn-primary btn-checkout">
+            <button type="button" id="checkout-btn" class="btn btn-primary btn-lg btn-checkout">
               Preview checkout
             </button>
-          </div>
+            <p class="summary-footnote">Demo only &middot; No payment or personal details required.</p>
+          </aside>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
+
+  <!-- Subtle Floating Toast Confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text" class="toast-text"></span>
+    <a class="toast-link" href="#cart-section">View cart</a>
+  </div>
 
   <!-- Checkout Preview Modal (<dialog>) — Demo only, no payment -->
   <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="dialog-title">Order Summary</h2>
+        <div>
+          <p class="demo-banner">Demo only, no payment</p>
+          <h2 id="dialog-title">Order Summary</h2>
+        </div>
         <button type="button" id="dialog-close-x" class="btn-icon" aria-label="Close checkout preview">
           &times;
         </button>
       </div>
 
-      <p class="demo-banner">Demo only, no payment</p>
       <p class="muted-text dialog-note">
-        This preview shows your selected items and totals. No card or personal details are collected.
+        Review your selected items below. No card or personal details are collected in this demo preview.
       </p>
 
       <ul id="dialog-items" class="dialog-items"></ul>
@@ -148,16 +247,20 @@
       </dl>
 
       <div class="dialog-actions">
-        <button type="button" id="dialog-close-btn" class="btn btn-primary">Close preview</button>
+        <button type="button" id="dialog-close-btn" class="btn btn-primary btn-lg">Close preview</button>
       </div>
     </div>
   </dialog>
 
-  <!-- Footer -->
+  <!-- Storefront Footer -->
   <footer class="site-footer">
-    <div class="container">
-      <p>
-        Paper &amp; Desk &middot; Fictional mini e-commerce demo by Manthravarthini &middot;
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Paper &amp; Desk</span>
+      </div>
+      <p class="footer-meta">
+        Fictional mini e-commerce demo by Manthravarthini &middot;
         <a href="https://github.com/manthra1325-collab" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </div>

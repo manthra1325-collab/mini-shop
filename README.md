@@ -1,22 +1,26 @@
 # Paper & Desk — Mini E-Commerce App
 
-A responsive, accessible mini stationery and desk goods e-commerce app built with plain HTML, CSS, and vanilla JavaScript — no frameworks, libraries, or build tools required.
+**Live demo:** https://manthra1325-collab.github.io/mini-shop/
+
+A responsive, accessible mini stationery and desk goods storefront built with plain HTML, CSS, and vanilla JavaScript — no frameworks, libraries, or build tools required.
 
 ## Files
 
-- `index.html` — Semantic page layout with sticky header and cart badge, product grid container, cart `<table>`, totals summary, empty-cart state, and native `<dialog>` checkout preview.
-- `style.css` — Warm editorial styling (`#f5f2eb`, `#ffffff`, `#1f2421`, `#2d5a47`, `#9b2c2c`) responsive across `360px`, `768px`, and `1280px`, with stacked mobile cart cards, `44px+` tap targets, and visible `:focus-visible` outlines.
-- `app.js` — Linked with `defer`. Manages the 8-item `products` catalog, `cart` object keyed by product ID, `addToCart(id)`, `changeQuantity(id, delta)`, `removeItem(id)`, `totals()` (using `reduce`), `render()`, safe `localStorage` persistence, and `<dialog>` checkout preview.
+- `index.html` — Announcement bar, sticky header with live cart badge and subtotal, split editorial hero showcase, category/sort controls, product grid, 2-column cart layout (table + sticky order summary), toast notification, and native `<dialog>` checkout preview.
+- `style.css` — Warm boutique palette (`#f6f3ed`, `#ffffff`, `#1b221e`, `#214435`, `#9b2c2c`) responsive across `360px`, `768px`, and `1280px`, with stacked mobile cart rows, tabular currency alignment, `44px+` tap targets, and `prefers-reduced-motion` support.
+- `app.js` — Linked with `defer`. Manages the 8-item `products` catalog, `cart` object keyed by product ID, category filtering, sorting, `addToCart(id)`, `changeQuantity(id, delta)`, `removeItem(id)`, `clearCart()`, `totals()` (using `reduce`), `render()`, free-delivery progress bar, toast confirmation, safe `localStorage` persistence, and `<dialog>` preview.
 - `images/` — Compressed product images with meaningful `alt` text.
 - `README.md` — Project overview and local run instructions.
 
 ## Features
 
-- 8 made-up stationery and desk products rendered dynamically from the `products` array.
-- Add to cart, increase (`+`), decrease (`−`), and remove items with live header count and polite screen-reader announcements.
-- Cart table showing unit price, quantity controls, line totals, and a friendly empty-cart state.
-- Accurate **Subtotal**, **Delivery fee** (`₹40` if `0 < subtotal < ₹500`, otherwise **Free**), and **Grand total**, formatted with `toLocaleString('en-IN', { style: 'currency', currency: 'INR' })`.
-- Native `<dialog>` **Order Summary** preview clearly marked **"Demo only, no payment"** — no card or personal details collected.
+- Editorial split hero showcasing curated stationery items.
+- 8 made-up stationery and desk products rendered dynamically from the `products` array with live **"X in cart"** badges and **"Add another"** button state.
+- Category filter pills (**All**, **Stationery**, **Pens**, **Accessories**, **Desk**) and sorting (**Featured**, **Price: Low to High**, **Price: High to Low**, **Name: A to Z**).
+- Cart table with thumbnails, tabular prices, pill quantity stepper (`−` / `+`), line totals, **Remove**, and **Clear cart**.
+- Sticky **Order Summary** panel with visual **free-delivery progress bar** (`₹40` delivery if `0 < subtotal < ₹500`, otherwise **Free**).
+- Every price formatted with `toLocaleString('en-IN', { style: 'currency', currency: 'INR' })`.
+- Native `<dialog>` **Order Summary** preview with item thumbnails, clearly marked **"Demo only, no payment"** — no card or personal details collected.
 - Resilient `localStorage` saving/loading wrapped in `try/catch` that ignores corrupted JSON, invalid types, unknown product IDs, and bad quantities.
 
 ## Viewing Locally

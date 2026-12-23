@@ -84,15 +84,26 @@ const productMap = new Map(products.map((item) => [item.id, item]));
 // Cart object keyed by product id -> positive integer quantity
 let cart = {};
 
+// Storefront catalog view state
+let activeCategory = "All";
+let activeSort = "featured";
+let toastTimer = null;
+
 // Grab DOM elements once at startup
+const categoryFilters = document.getElementById("category-filters");
+const sortSelect = document.getElementById("sort-select");
 const productGrid = document.getElementById("product-grid");
 const productCount = document.getElementById("product-count");
+
 const headerCartCount = document.getElementById("header-cart-count");
+const headerCartTotal = document.getElementById("header-cart-total");
 const cartCountLabel = document.getElementById("cart-count-label");
+const clearCartBtn = document.getElementById("clear-cart-btn");
 const emptyCart = document.getElementById("empty-cart");
 const cartContent = document.getElementById("cart-content");
 const cartBody = document.getElementById("cart-body");
 const deliveryHint = document.getElementById("delivery-hint");
+const deliveryProgressFill = document.getElementById("delivery-progress-fill");
 const summarySubtotal = document.getElementById("summary-subtotal");
 const summaryDelivery = document.getElementById("summary-delivery");
 const summaryGrand = document.getElementById("summary-grand");
@@ -106,6 +117,8 @@ const dialogGrand = document.getElementById("dialog-grand");
 const dialogCloseX = document.getElementById("dialog-close-x");
 const dialogCloseBtn = document.getElementById("dialog-close-btn");
 
+const toast = document.getElementById("toast");
+const toastText = document.getElementById("toast-text");
 const statusAnnouncement = document.getElementById("status-announcement");
 const storageNotice = document.getElementById("storage-notice");
 
@@ -123,6 +136,18 @@ function formatINR(amount) {
 
 function announce(message) {
   statusAnnouncement.textContent = message;
+}
+
+function showToast(message) {
+  if (toastTimer) {
+    window.clearTimeout(toastTimer);
+  }
+  toastText.textContent = message;
+  toast.hidden = false;
+  toastTimer = window.setTimeout(() => {
+    toast.hidden = true;
+    toastTimer = null;
+  }, 2800);
 }
 
 function showStorageNotice(message) {
@@ -236,7 +261,9 @@ function addToCart(id) {
 
   saveCart();
   render();
-  announce("Added " + product.name + " to cart. Quantity is now " + cart[id] + ".");
+  const msg = "Added " + product.name + " to cart.";
+  announce(msg + " Quantity is now " + cart[id] + ".");
+  showToast(msg);
 }
 
 /**
@@ -278,17 +305,67 @@ function removeItem(id) {
   }
 }
 
-/* ---------- Rendering ---------- */
+/**
+ * Empty the entire cart at once.
+ */
+function clearCart() {
+  cart = {};
+  saveCart();
+  render();
+  announce("Cleared all items from cart.");
+}
+
+/* ---------- Catalog Filtering & Sorting ---------- */
+
+function getVisibleProducts() {
+  const filtered =
+    activeCategory === "All"
+      ? [...products]
+      : products.filter((item) => item.category === activeCategory);
+
+  if (activeSort === "price-asc") {
+    filtered.sort((a, b) => a.price - b.price);
+  } else if (activeSort === "price-desc") {
+    filtered.sort((a, b) => b.price - a.price);
+  } else if (activeSort === "name-asc") {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  return filtered;
+}
+
+function renderFilters() {
+  const categories = ["All", ...new Set(products.map((item) => item.category))];
+  categoryFilters.replaceChildren();
+
+  for (const cat of categories) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = cat === activeCategory ? "filter-pill is-active" : "filter-pill";
+    btn.dataset.category = cat;
+    btn.setAttribute("aria-pressed", String(cat === activeCategory));
+    btn.textContent = cat;
+    categoryFilters.appendChild(btn);
+  }
+}
 
 /**
- * Render all product cards from the `products` array once at startup.
+ * Render product cards matching the active category and sort order.
+ * Also displays a subtle "X in cart" pill when an item is in the cart.
  */
 function renderProducts() {
-  productCount.textContent = products.length + " items";
+  const list = getVisibleProducts();
+  productCount.textContent =
+    activeCategory === "All"
+      ? list.length + " items"
+      : list.length + (list.length === 1 ? " item" : " items") + " in " + activeCategory;
+
   productGrid.replaceChildren();
   const fragment = document.createDocumentFragment();
 
-  for (const product of products) {
+  for (const product of list) {
+    const qtyInCart = cart[product.id] || 0;
+
     const card = document.createElement("article");
     card.className = "product-card";
 
@@ -302,6 +379,13 @@ function renderProducts() {
     img.height = 450;
     img.loading = "lazy";
     imgWrap.appendChild(img);
+
+    if (qtyInCart > 0) {
+      const badge = document.createElement("span");
+      badge.className = "in-cart-pill";
+      badge.textContent = qtyInCart + " in cart";
+      imgWrap.appendChild(badge);
+    }
 
     const body = document.createElement("div");
     body.className = "product-body";
@@ -323,7 +407,7 @@ function renderProducts() {
     addBtn.className = "btn btn-primary";
     addBtn.dataset.action = "add";
     addBtn.dataset.id = product.id;
-    addBtn.textContent = "Add to cart";
+    addBtn.textContent = qtyInCart > 0 ? "Add another" : "Add to cart";
     addBtn.setAttribute("aria-label", "Add " + product.name + " to cart");
 
     body.appendChild(category);
@@ -339,14 +423,29 @@ function renderProducts() {
   productGrid.appendChild(fragment);
 }
 
+/* ---------- Main render() ---------- */
+
 /**
- * Rebuild the cart count, cart table, totals summary, and empty state from `cart`.
+ * Rebuild product cart indicators, header badge, cart table,
+ * delivery progress bar, totals summary, and empty state from `cart`.
  */
 function render() {
+  renderFilters();
+  renderProducts();
+
   const { itemCount, subtotal, delivery, grandTotal } = totals();
 
   headerCartCount.textContent = String(itemCount);
+  if (itemCount > 0) {
+    headerCartTotal.textContent = formatINR(grandTotal);
+    headerCartTotal.hidden = false;
+  } else {
+    headerCartTotal.textContent = "";
+    headerCartTotal.hidden = true;
+  }
+
   cartCountLabel.textContent = itemCount === 1 ? "1 item" : itemCount + " items";
+  clearCartBtn.hidden = itemCount === 0;
 
   if (itemCount === 0) {
     emptyCart.hidden = false;
@@ -369,7 +468,7 @@ function render() {
 
     const row = document.createElement("tr");
 
-    // Item column (thumbnail + name + category)
+    // Product column (thumbnail + name + category)
     const itemCell = document.createElement("td");
     itemCell.className = "item-cell";
 
@@ -380,8 +479,8 @@ function render() {
     thumb.className = "cart-thumb";
     thumb.src = product.image;
     thumb.alt = "";
-    thumb.width = 60;
-    thumb.height = 45;
+    thumb.width = 72;
+    thumb.height = 54;
 
     const textWrap = document.createElement("div");
     const nameSpan = document.createElement("span");
@@ -401,10 +500,10 @@ function render() {
     // Unit price column
     const priceCell = document.createElement("td");
     priceCell.className = "num-col";
-    priceCell.dataset.label = "Price";
+    priceCell.dataset.label = "Unit price";
     priceCell.textContent = formatINR(product.price);
 
-    // Quantity column with decrease / increase buttons
+    // Quantity stepper column
     const qtyCell = document.createElement("td");
     qtyCell.className = "qty-col";
     qtyCell.dataset.label = "Quantity";
@@ -439,7 +538,7 @@ function render() {
 
     // Line total column
     const lineCell = document.createElement("td");
-    lineCell.className = "num-col";
+    lineCell.className = "num-col line-total-text";
     lineCell.dataset.label = "Line total";
     lineCell.textContent = formatINR(product.price * qty);
 
@@ -467,16 +566,20 @@ function render() {
 
   cartBody.appendChild(fragment);
 
-  // Totals summary
+  // Totals summary & free delivery progress bar
   summarySubtotal.textContent = formatINR(subtotal);
   summaryDelivery.textContent = delivery === 0 ? "Free" : formatINR(delivery);
+  summaryDelivery.className = delivery === 0 ? "delivery-free" : "";
   summaryGrand.textContent = formatINR(grandTotal);
+
+  const progressPct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+  deliveryProgressFill.style.width = progressPct + "%";
 
   if (delivery === 0) {
     deliveryHint.textContent = "You unlocked free delivery!";
   } else {
     const remaining = FREE_DELIVERY_THRESHOLD - subtotal;
-    deliveryHint.textContent = "Add " + formatINR(remaining) + " more for free delivery.";
+    deliveryHint.textContent = "Add " + formatINR(remaining) + " more to unlock free delivery.";
   }
 }
 
@@ -499,10 +602,31 @@ function openCheckoutDialog() {
     }
 
     const li = document.createElement("li");
-    const left = document.createElement("span");
-    left.textContent = product.name + " \u00d7 " + qty;
+
+    const left = document.createElement("div");
+    left.className = "dialog-item-left";
+
+    const thumb = document.createElement("img");
+    thumb.className = "dialog-item-thumb";
+    thumb.src = product.image;
+    thumb.alt = "";
+    thumb.width = 50;
+    thumb.height = 38;
+
+    const meta = document.createElement("div");
+    const nameEl = document.createElement("span");
+    nameEl.textContent = product.name;
+    const qtyEl = document.createElement("span");
+    qtyEl.className = "dialog-item-qty";
+    qtyEl.textContent = "Qty: " + qty + " \u00b7 " + formatINR(product.price) + " each";
+    meta.appendChild(nameEl);
+    meta.appendChild(qtyEl);
+
+    left.appendChild(thumb);
+    left.appendChild(meta);
 
     const right = document.createElement("span");
+    right.className = "dialog-item-price";
     right.textContent = formatINR(product.price * qty);
 
     li.appendChild(left);
@@ -513,6 +637,7 @@ function openCheckoutDialog() {
   dialogItems.appendChild(fragment);
   dialogSubtotal.textContent = formatINR(subtotal);
   dialogDelivery.textContent = delivery === 0 ? "Free" : formatINR(delivery);
+  dialogDelivery.className = delivery === 0 ? "delivery-free" : "";
   dialogGrand.textContent = formatINR(grandTotal);
 
   if (typeof checkoutDialog.showModal === "function") {
@@ -531,6 +656,22 @@ function closeCheckoutDialog() {
 }
 
 /* ---------- Event Listeners ---------- */
+
+// Category filter pills
+categoryFilters.addEventListener("click", (event) => {
+  const pill = event.target.closest("button[data-category]");
+  if (!pill) {
+    return;
+  }
+  activeCategory = pill.dataset.category;
+  render();
+});
+
+// Sort dropdown
+sortSelect.addEventListener("change", () => {
+  activeSort = sortSelect.value;
+  render();
+});
 
 // Delegated listener for Add to cart buttons
 productGrid.addEventListener("click", (event) => {
@@ -558,6 +699,9 @@ cartBody.addEventListener("click", (event) => {
   }
 });
 
+// Clear cart button
+clearCartBtn.addEventListener("click", clearCart);
+
 // Checkout preview modal triggers
 checkoutBtn.addEventListener("click", openCheckoutDialog);
 dialogCloseX.addEventListener("click", closeCheckoutDialog);
@@ -572,5 +716,4 @@ checkoutDialog.addEventListener("click", (event) => {
 
 /* ---------- Startup ---------- */
 loadCart();
-renderProducts();
 render();
